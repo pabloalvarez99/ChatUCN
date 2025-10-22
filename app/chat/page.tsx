@@ -118,7 +118,7 @@ export default function ChatPage() {
       <div className="bg-white border-b border-gray-200 p-4 shadow-sm sticky top-0 z-10">
         <div className="max-w-4xl mx-auto flex justify-between items-center">
           <div>
-            <h1 className="text-xl font-bold text-gray-800">UCNChat</h1>
+            <h1 className="text-xl font-bold text-gray-800">ChatUCN</h1>
             <p className="text-sm text-gray-600">@{username}</p>
           </div>
           <button

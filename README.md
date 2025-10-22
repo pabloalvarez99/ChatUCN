@@ -1,6 +1,6 @@
-# UCNChat
+# ChatUCN
 
-Chat anónimo para estudiantes de la Universidad Católica del Norte.
+Chat para estudiantes de la Universidad Católica del Norte.
 
 ## Configuración
 

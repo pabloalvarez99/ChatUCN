@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "UCNChat",
-  description: "Chat anónimo para estudiantes UCN",
+  title: "ChatUCN",
+  description: "Chat para estudiantes UCN",
 };
 
 export default function RootLayout({

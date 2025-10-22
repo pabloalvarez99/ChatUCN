@@ -1,7 +1,7 @@
 {
-  "name": "ucnchat",
+  "name": "chatucn",
   "version": "1.0.0",
-  "description": "",
+  "description": "Chat para estudiantes UCN",
   "main": "index.js",
   "scripts": {
     "dev": "next dev",

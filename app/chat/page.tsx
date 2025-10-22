@@ -125,8 +125,8 @@ export default function ChatPage() {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages]);
 
-  const handleSendMessage = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleSendMessage = async (e?: React.FormEvent) => {
+    if (e) e.preventDefault();
 
     if (!newMessage.trim() || !currentUser || !currentChannel) return;
 
@@ -143,9 +143,17 @@ export default function ChatPage() {
       });
 
       setNewMessage('');
+      toast.success('Mensaje enviado');
     } catch (error) {
       console.error('Error sending message:', error);
-      toast.error('Error al enviar mensaje');
+      toast.error('Error al enviar mensaje. Verifica que Firebase esté configurado correctamente.');
+    }
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      handleSendMessage();
     }
   };
 
@@ -226,10 +234,18 @@ export default function ChatPage() {
               )}
             </div>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-3">
+            <UserAvatar
+              username={currentUser?.username || ''}
+              avatar={currentUser?.avatar}
+              size="sm"
+              showStatus={true}
+              status="online"
+            />
             <span className="text-sm text-[rgb(var(--text-secondary))]">
               @{currentUser?.username}
             </span>
+            <PointsBadge points={currentUser?.points || 0} />
             <ThemeToggle />
             <Button variant="ghost" size="sm" onClick={handleLogout}>
               <LogOut className="w-4 h-4" />
@@ -247,52 +263,11 @@ export default function ChatPage() {
               </div>
             ) : (
               messages.map((msg) => (
-                <div
+                <MessageBubble
                   key={msg.id}
-                  className={`flex ${
-                    msg.userId === currentUser?.uid
-                      ? 'justify-end'
-                      : 'justify-start'
-                  }`}
-                >
-                  <div
-                    className={`max-w-md px-4 py-3 rounded-2xl ${
-                      msg.userId === currentUser?.uid
-                        ? 'bg-blue-600 text-white'
-                        : 'bg-[rgb(var(--bg-secondary))] border border-[rgb(var(--border-color))]'
-                    }`}
-                  >
-                    <div className="flex items-center gap-2 mb-1">
-                      <p
-                        className={`text-xs font-semibold ${
-                          msg.userId === currentUser?.uid
-                            ? 'text-blue-100'
-                            : 'text-[rgb(var(--text-primary))]'
-                        }`}
-                      >
-                        {msg.username}
-                      </p>
-                      <p
-                        className={`text-xs ${
-                          msg.userId === currentUser?.uid
-                            ? 'text-blue-200'
-                            : 'text-[rgb(var(--text-tertiary))]'
-                        }`}
-                      >
-                        {formatRelativeTime(msg.createdAt?.toDate?.() || new Date())}
-                      </p>
-                    </div>
-                    <p
-                      className={`break-words ${
-                        msg.userId === currentUser?.uid
-                          ? 'text-white'
-                          : 'text-[rgb(var(--text-primary))]'
-                      }`}
-                    >
-                      {msg.text}
-                    </p>
-                  </div>
-                </div>
+                  message={msg}
+                  isOwnMessage={msg.userId === currentUser?.uid}
+                />
               ))
             )}
             <div ref={messagesEndRef} />
@@ -305,10 +280,14 @@ export default function ChatPage() {
             onSubmit={handleSendMessage}
             className="max-w-4xl mx-auto flex gap-2"
           >
+            <EmojiPicker
+              onEmojiSelect={(emoji) => setNewMessage((prev) => prev + emoji)}
+            />
             <input
               type="text"
               value={newMessage}
               onChange={(e) => setNewMessage(e.target.value)}
+              onKeyDown={handleKeyDown}
               placeholder={`Mensaje en #${currentChannel?.name || 'canal'}`}
               className="flex-1 px-4 py-3 bg-[rgb(var(--bg-tertiary))] border border-[rgb(var(--border-color))] rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-[rgb(var(--text-primary))]"
               maxLength={500}

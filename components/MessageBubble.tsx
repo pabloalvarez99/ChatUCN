@@ -9,13 +9,13 @@ import { Message } from '@/lib/types';
 
 interface MessageBubbleProps {
   message: Message;
-  isOwn: boolean;
+  isOwnMessage: boolean;
   onReply?: (message: Message) => void;
 }
 
 const QUICK_REACTIONS = ['👍', '❤️', '😂', '🎉', '🤔'];
 
-export function MessageBubble({ message, isOwn, onReply }: MessageBubbleProps) {
+export function MessageBubble({ message, isOwnMessage, onReply }: MessageBubbleProps) {
   const [showOptions, setShowOptions] = useState(false);
   const [showReactions, setShowReactions] = useState(false);
 
@@ -24,28 +24,28 @@ export function MessageBubble({ message, isOwn, onReply }: MessageBubbleProps) {
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.2 }}
-      className={`flex gap-3 ${isOwn ? 'flex-row-reverse' : 'flex-row'} group`}
+      className={`flex gap-3 ${isOwnMessage ? 'flex-row-reverse' : 'flex-row'} group`}
       onMouseEnter={() => setShowOptions(true)}
       onMouseLeave={() => {
         setShowOptions(false);
         setShowReactions(false);
       }}
     >
-      {!isOwn && <UserAvatar username={message.username} size="sm" showStatus status="online" />}
+      {!isOwnMessage && <UserAvatar username={message.username} size="sm" showStatus status="online" />}
 
-      <div className={`flex flex-col ${isOwn ? 'items-end' : 'items-start'} max-w-md relative`}>
+      <div className={`flex flex-col ${isOwnMessage ? 'items-end' : 'items-start'} max-w-md relative`}>
         {/* Message Content */}
         <div
           className={`px-4 py-3 rounded-2xl ${
-            isOwn
+            isOwnMessage
               ? 'bg-blue-600 dark:bg-blue-500 text-white'
               : 'bg-[rgb(var(--bg-secondary))] border border-[rgb(var(--border-color))]'
           }`}
         >
-          {!isOwn && (
+          {!isOwnMessage && (
             <p
               className={`text-xs font-semibold mb-1 ${
-                isOwn ? 'text-blue-100' : 'text-[rgb(var(--text-primary))]'
+                isOwnMessage ? 'text-blue-100' : 'text-[rgb(var(--text-primary))]'
               }`}
             >
               {message.username}
@@ -53,14 +53,14 @@ export function MessageBubble({ message, isOwn, onReply }: MessageBubbleProps) {
           )}
           <p
             className={`break-words whitespace-pre-wrap ${
-              isOwn ? 'text-white' : 'text-[rgb(var(--text-primary))]'
+              isOwnMessage ? 'text-white' : 'text-[rgb(var(--text-primary))]'
             }`}
           >
             {message.text}
           </p>
           <p
             className={`text-xs mt-1 ${
-              isOwn ? 'text-blue-200' : 'text-[rgb(var(--text-tertiary))]'
+              isOwnMessage ? 'text-blue-200' : 'text-[rgb(var(--text-tertiary))]'
             }`}
           >
             {formatRelativeTime(message.createdAt?.toDate?.() || new Date())}
@@ -90,7 +90,7 @@ export function MessageBubble({ message, isOwn, onReply }: MessageBubbleProps) {
           <motion.div
             initial={{ opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
-            className={`absolute ${isOwn ? 'left-0' : 'right-0'} -top-8 flex gap-1 bg-[rgb(var(--bg-secondary))] border border-[rgb(var(--border-color))] rounded-lg p-1 shadow-lg`}
+            className={`absolute ${isOwnMessage ? 'left-0' : 'right-0'} -top-8 flex gap-1 bg-[rgb(var(--bg-secondary))] border border-[rgb(var(--border-color))] rounded-lg p-1 shadow-lg`}
           >
             <button
               onClick={() => setShowReactions(!showReactions)}
@@ -122,7 +122,7 @@ export function MessageBubble({ message, isOwn, onReply }: MessageBubbleProps) {
           <motion.div
             initial={{ opacity: 0, y: -5 }}
             animate={{ opacity: 1, y: 0 }}
-            className={`absolute ${isOwn ? 'left-0' : 'right-0'} -top-16 bg-[rgb(var(--bg-secondary))] border border-[rgb(var(--border-color))] rounded-xl p-2 shadow-xl flex gap-2`}
+            className={`absolute ${isOwnMessage ? 'left-0' : 'right-0'} -top-16 bg-[rgb(var(--bg-secondary))] border border-[rgb(var(--border-color))] rounded-xl p-2 shadow-xl flex gap-2`}
           >
             {QUICK_REACTIONS.map((emoji) => (
               <button

@@ -32,13 +32,15 @@ export async function initializeChannels() {
 // Get all channels
 export async function getChannels(): Promise<Channel[]> {
   const channelsRef = collection(db, 'channels');
-  const q = query(channelsRef, orderBy('name'));
-  const snapshot = await getDocs(q);
+  const snapshot = await getDocs(channelsRef);
 
-  return snapshot.docs.map((doc) => ({
+  const channels = snapshot.docs.map((doc) => ({
     id: doc.id,
     ...doc.data(),
   })) as Channel[];
+
+  // Sort by name on the client side
+  return channels.sort((a, b) => a.name.localeCompare(b.name));
 }
 
 // Join channel

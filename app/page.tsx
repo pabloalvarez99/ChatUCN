@@ -27,9 +27,10 @@ export default function AuthPage() {
     return () => unsubscribe();
   }, [router]);
 
-  const isUCNEmail = (email: string | null) => {
+  const isAllowedEmail = (email: string | null) => {
     if (!email) return false;
-    return email.endsWith('@alumnos.ucn.cl');
+    // Permitir correos @alumnos.ucn.cl y correo de prueba
+    return email.endsWith('@alumnos.ucn.cl') || email === 'timadapa@gmail.com';
   };
 
   const handleGoogleSignIn = async () => {
@@ -38,14 +39,11 @@ export default function AuthPage() {
 
     try {
       const provider = new GoogleAuthProvider();
-      provider.setCustomParameters({
-        hd: 'alumnos.ucn.cl'
-      });
 
       const result = await signInWithPopup(auth, provider);
       const user = result.user;
 
-      if (!isUCNEmail(user.email)) {
+      if (!isAllowedEmail(user.email)) {
         await auth.signOut();
         setError('Debes usar tu correo institucional (@alumnos.ucn.cl)');
         setLoading(false);

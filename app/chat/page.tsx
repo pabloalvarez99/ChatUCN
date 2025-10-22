@@ -176,34 +176,121 @@ export default function ChatPage() {
 
   return (
     <div className="flex h-screen bg-[rgb(var(--bg-primary))] overflow-hidden">
+      {/* Mobile Overlay */}
+      {sidebarOpen && (
+        <div
+          className="fixed inset-0 bg-black/50 z-40 md:hidden"
+          onClick={() => setSidebarOpen(false)}
+        />
+      )}
+
       {/* Sidebar */}
       <div
         className={`${
           sidebarOpen ? 'w-64' : 'w-0'
         } bg-[rgb(var(--bg-secondary))] border-r border-[rgb(var(--border-color))] transition-all duration-300 overflow-hidden md:relative absolute md:z-0 z-50 h-full`}
       >
-        <div className="p-4 border-b border-[rgb(var(--border-color))]">
+        <div className="p-4 border-b border-[rgb(var(--border-color))] flex items-center justify-between">
           <h2 className="text-lg font-bold text-[rgb(var(--text-primary))]">
-            Canales
+            ChatUCN
           </h2>
+          <button
+            onClick={() => setSidebarOpen(false)}
+            className="md:hidden p-1 hover:bg-[rgb(var(--bg-tertiary))] rounded transition"
+          >
+            <X className="w-5 h-5 text-[rgb(var(--text-primary))]" />
+          </button>
         </div>
         <div className="overflow-y-auto h-[calc(100vh-73px)]">
-          {channels.map((channel) => (
-            <button
-              key={channel.id}
-              onClick={() => setCurrentChannel(channel)}
-              className={`w-full px-4 py-3 flex items-center gap-2 hover:bg-[rgb(var(--bg-tertiary))] transition ${
-                currentChannel?.id === channel.id
-                  ? 'bg-[rgb(var(--bg-tertiary))] border-l-2 border-blue-500'
-                  : ''
-              }`}
-            >
-              <span className="text-xl">{channel.icon}</span>
-              <span className="text-sm text-[rgb(var(--text-primary))] font-medium">
-                {channel.name}
-              </span>
-            </button>
-          ))}
+          {/* General Channels */}
+          <div className="pt-4">
+            <h3 className="px-4 pb-2 text-xs font-semibold text-[rgb(var(--text-tertiary))] uppercase tracking-wider">
+              General
+            </h3>
+            {channels
+              .filter((ch) => ch.category === 'general')
+              .map((channel) => (
+                <button
+                  key={channel.id}
+                  onClick={() => {
+                    setCurrentChannel(channel);
+                    if (window.innerWidth < 768) setSidebarOpen(false);
+                  }}
+                  className={`w-full px-4 py-2.5 flex items-center gap-3 hover:bg-[rgb(var(--bg-tertiary))] transition group ${
+                    currentChannel?.id === channel.id
+                      ? 'bg-[rgb(var(--bg-tertiary))] border-l-4 border-blue-500'
+                      : ''
+                  }`}
+                >
+                  <span className="text-lg">{channel.icon}</span>
+                  <div className="flex-1 text-left">
+                    <span className="text-sm text-[rgb(var(--text-primary))] font-medium block">
+                      {channel.name}
+                    </span>
+                  </div>
+                </button>
+              ))}
+          </div>
+
+          {/* Career Channels */}
+          <div className="pt-4">
+            <h3 className="px-4 pb-2 text-xs font-semibold text-[rgb(var(--text-tertiary))] uppercase tracking-wider">
+              Carreras
+            </h3>
+            {channels
+              .filter((ch) => ch.category === 'career')
+              .map((channel) => (
+                <button
+                  key={channel.id}
+                  onClick={() => {
+                    setCurrentChannel(channel);
+                    if (window.innerWidth < 768) setSidebarOpen(false);
+                  }}
+                  className={`w-full px-4 py-2.5 flex items-center gap-3 hover:bg-[rgb(var(--bg-tertiary))] transition ${
+                    currentChannel?.id === channel.id
+                      ? 'bg-[rgb(var(--bg-tertiary))] border-l-4 border-blue-500'
+                      : ''
+                  }`}
+                >
+                  <span className="text-lg">{channel.icon}</span>
+                  <div className="flex-1 text-left">
+                    <span className="text-sm text-[rgb(var(--text-primary))] font-medium block">
+                      {channel.name}
+                    </span>
+                  </div>
+                </button>
+              ))}
+          </div>
+
+          {/* Topic Channels */}
+          <div className="pt-4 pb-4">
+            <h3 className="px-4 pb-2 text-xs font-semibold text-[rgb(var(--text-tertiary))] uppercase tracking-wider">
+              Temas
+            </h3>
+            {channels
+              .filter((ch) => ch.category === 'topic')
+              .map((channel) => (
+                <button
+                  key={channel.id}
+                  onClick={() => {
+                    setCurrentChannel(channel);
+                    if (window.innerWidth < 768) setSidebarOpen(false);
+                  }}
+                  className={`w-full px-4 py-2.5 flex items-center gap-3 hover:bg-[rgb(var(--bg-tertiary))] transition ${
+                    currentChannel?.id === channel.id
+                      ? 'bg-[rgb(var(--bg-tertiary))] border-l-4 border-blue-500'
+                      : ''
+                  }`}
+                >
+                  <span className="text-lg">{channel.icon}</span>
+                  <div className="flex-1 text-left">
+                    <span className="text-sm text-[rgb(var(--text-primary))] font-medium block">
+                      {channel.name}
+                    </span>
+                  </div>
+                </button>
+              ))}
+          </div>
         </div>
       </div>
 

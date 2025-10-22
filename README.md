@@ -1,6 +1,10 @@
-# ChatUCN
+# 💬 ChatUCN
 
 Chat minimalista y elegante para estudiantes de la Universidad Católica del Norte.
+
+**⚡ Stack**: Next.js 15 + TypeScript + Firebase + Tailwind CSS v4 + Framer Motion
+
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/pabloalvarez99/ChatUCN)
 
 ## ⚡ Inicio Rápido
 
@@ -192,6 +196,21 @@ Agrega las variables de entorno en el dashboard de Vercel.
 ### Paso Final: Actualizar Firebase
 
 En Firebase Console → Authentication → Settings → Authorized domains, añade tu dominio de Vercel.
+
+## ✨ Features Implementadas
+
+- ✅ **Autenticación segura** con Google (solo @alumnos.ucn.cl)
+- ✅ **Chat en tiempo real** con Firebase Firestore
+- ✅ **Canales organizados** por categorías (General, Carreras, Temas)
+- ✅ **Tema oscuro/claro** con transiciones suaves
+- ✅ **Diseño responsive** perfecto en móvil y desktop
+- ✅ **Animaciones fluidas** con Framer Motion
+- ✅ **Sistema de puntos** y gamificación
+- ✅ **Avatares personalizados** con iniciales
+- ✅ **Selector de emojis** integrado
+- ✅ **Envío con Enter** y notificaciones
+- ✅ **Mensajes persistentes** en la nube
+- ✅ **TypeScript** completo para type safety
 
 ## 🎯 Próximas Features
 

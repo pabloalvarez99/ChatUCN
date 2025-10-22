@@ -1,7 +1,7 @@
 {
   "name": "chatucn",
   "version": "1.0.0",
-  "description": "Chat para estudiantes UCN",
+  "description": "Chat minimalista y elegante para estudiantes de la Universidad Católica del Norte",
   "main": "index.js",
   "scripts": {
     "dev": "next dev",
@@ -9,9 +9,13 @@
     "start": "next start",
     "lint": "next lint"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
+  "keywords": ["chat", "ucn", "firebase", "nextjs", "typescript", "estudiantes"],
+  "author": "Pablo Figueroa",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/pabloalvarez99/ChatUCN"
+  },
   "type": "commonjs",
   "dependencies": {
     "@hookform/resolvers": "^5.2.2",

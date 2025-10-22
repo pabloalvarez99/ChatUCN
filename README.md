@@ -7,9 +7,12 @@ Chat anónimo para estudiantes de la Universidad Católica del Norte.
 ### 1. Configurar Firebase
 
 1. Crea un proyecto en [Firebase Console](https://console.firebase.google.com/)
-2. Habilita **Authentication** → **Sign-in method** → **Email/Password** y **Email link (passwordless sign-in)**
+2. Habilita **Authentication** → **Sign-in method** → **Google**
+   - Configura un nombre público para el proyecto
+   - Configura un correo de soporte
 3. Crea una base de datos **Firestore** en modo de prueba
-4. Copia las credenciales de configuración
+4. En **Project Settings** → **General** → **Your apps**, crea una Web app
+5. Copia las credenciales de configuración
 
 ### 2. Variables de entorno
 
@@ -70,11 +73,12 @@ Abre [http://localhost:3000](http://localhost:3000)
 
 ## Características
 
-- Autenticación con correo institucional UCN (@alumnos.ucn.cl)
-- Nombres de usuario anónimos
+- Autenticación con Google (solo correos @alumnos.ucn.cl)
+- Nombres de usuario personalizables
 - Chat global en tiempo real
-- Interfaz minimalista
+- Interfaz moderna y minimalista
 - Responsive design
+- Mensajes con límite de 500 caracteres
 
 ## Tecnologías
 

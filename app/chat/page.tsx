@@ -77,7 +77,17 @@ export default function ChatPage() {
         }
       } catch (error) {
         console.error('Error loading channels:', error);
-        toast.error('Error al cargar canales');
+        // Use default channels if Firestore isn't configured yet
+        const defaultChannels = [
+          { id: 'general', name: 'General', description: 'Canal general para todos', icon: '💬', category: 'general' as const, isPrivate: false, memberCount: 0, createdAt: new Date() },
+          { id: 'ingenieria', name: 'Ingeniería', description: 'Para estudiantes de ingeniería', icon: '⚙️', category: 'career' as const, isPrivate: false, memberCount: 0, createdAt: new Date() },
+          { id: 'medicina', name: 'Medicina', description: 'Para estudiantes de medicina', icon: '⚕️', category: 'career' as const, isPrivate: false, memberCount: 0, createdAt: new Date() },
+          { id: 'ayuda', name: 'Ayuda Académica', description: 'Ayuda con tareas y estudios', icon: '📚', category: 'topic' as const, isPrivate: false, memberCount: 0, createdAt: new Date() },
+        ];
+        setChannels(defaultChannels);
+        if (!currentChannel) {
+          setCurrentChannel(defaultChannels[0]);
+        }
       }
     };
 

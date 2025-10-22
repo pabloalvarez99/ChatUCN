@@ -11,26 +11,33 @@ import {
   onSnapshot,
   doc,
   getDoc,
-  serverTimestamp
+  serverTimestamp,
+  where,
 } from 'firebase/firestore';
 import { onAuthStateChanged, signOut } from 'firebase/auth';
 import { useRouter } from 'next/navigation';
-
-interface Message {
-  id: string;
-  text: string;
-  username: string;
-  createdAt: any;
-}
+import { Hash, Send, LogOut, Menu, X } from 'lucide-react';
+import { ThemeToggle } from '@/components/ThemeToggle';
+import { Button } from '@/components/ui/Button';
+import { useChannelStore } from '@/lib/stores/useChannelStore';
+import { useUserStore } from '@/lib/stores/useUserStore';
+import { getChannels } from '@/lib/channels';
+import { Message, Channel } from '@/lib/types';
+import { formatRelativeTime } from '@/lib/utils';
+import toast from 'react-hot-toast';
 
 export default function ChatPage() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [newMessage, setNewMessage] = useState('');
-  const [username, setUsername] = useState('');
   const [loading, setLoading] = useState(true);
+  const [sidebarOpen, setSidebarOpen] = useState(true);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const router = useRouter();
 
+  const { channels, currentChannel, setChannels, setCurrentChannel } = useChannelStore();
+  const { currentUser, setCurrentUser } = useUserStore();
+
+  // Auth check
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (user) => {
       if (!user) {
@@ -41,7 +48,11 @@ export default function ChatPage() {
       try {
         const userDoc = await getDoc(doc(db, 'users', user.uid));
         if (userDoc.exists()) {
-          setUsername(userDoc.data().username);
+          setCurrentUser({
+            uid: user.uid,
+            email: user.email || '',
+            ...userDoc.data(),
+          } as any);
           setLoading(false);
         } else {
           router.push('/setup');
@@ -53,13 +64,35 @@ export default function ChatPage() {
     });
 
     return () => unsubscribe();
-  }, [router]);
+  }, [router, setCurrentUser]);
 
+  // Load channels
   useEffect(() => {
+    const loadChannels = async () => {
+      try {
+        const channelsList = await getChannels();
+        setChannels(channelsList);
+        if (channelsList.length > 0 && !currentChannel) {
+          setCurrentChannel(channelsList[0]);
+        }
+      } catch (error) {
+        console.error('Error loading channels:', error);
+        toast.error('Error al cargar canales');
+      }
+    };
+
+    loadChannels();
+  }, [setChannels, setCurrentChannel, currentChannel]);
+
+  // Load messages for current channel
+  useEffect(() => {
+    if (!currentChannel) return;
+
     const q = query(
       collection(db, 'messages'),
+      where('channelId', '==', currentChannel.id),
       orderBy('createdAt', 'desc'),
-      limit(50)
+      limit(100)
     );
 
     const unsubscribe = onSnapshot(q, (snapshot) => {
@@ -71,8 +104,9 @@ export default function ChatPage() {
     });
 
     return () => unsubscribe();
-  }, []);
+  }, [currentChannel]);
 
+  // Auto scroll
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages]);
@@ -80,18 +114,24 @@ export default function ChatPage() {
   const handleSendMessage = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (!newMessage.trim() || !username) return;
+    if (!newMessage.trim() || !currentUser || !currentChannel) return;
 
     try {
       await addDoc(collection(db, 'messages'), {
         text: newMessage.trim(),
-        username: username,
+        userId: currentUser.uid,
+        username: currentUser.username,
+        userAvatar: currentUser.avatar || '',
+        channelId: currentChannel.id,
         createdAt: serverTimestamp(),
+        reactions: [],
+        edited: false,
       });
 
       setNewMessage('');
     } catch (error) {
       console.error('Error sending message:', error);
+      toast.error('Error al enviar mensaje');
     }
   };
 
@@ -106,82 +146,164 @@ export default function ChatPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <p>Cargando...</p>
+      <div className="min-h-screen flex items-center justify-center bg-[rgb(var(--bg-primary))]">
+        <p className="text-[rgb(var(--text-secondary))]">Cargando...</p>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-gray-50">
-      {/* Header */}
-      <div className="bg-white border-b border-gray-200 p-4 shadow-sm sticky top-0 z-10">
-        <div className="max-w-4xl mx-auto flex justify-between items-center">
-          <div>
-            <h1 className="text-xl font-bold text-gray-800">ChatUCN</h1>
-            <p className="text-sm text-gray-600">@{username}</p>
-          </div>
-          <button
-            onClick={handleLogout}
-            className="text-sm text-red-600 hover:text-red-700 font-medium transition"
-          >
-            Cerrar sesión
-          </button>
+    <div className="flex h-screen bg-[rgb(var(--bg-primary))]">
+      {/* Sidebar */}
+      <div
+        className={`${
+          sidebarOpen ? 'w-64' : 'w-0'
+        } bg-[rgb(var(--bg-secondary))] border-r border-[rgb(var(--border-color))] transition-all duration-300 overflow-hidden`}
+      >
+        <div className="p-4 border-b border-[rgb(var(--border-color))]">
+          <h2 className="text-lg font-bold text-[rgb(var(--text-primary))]">
+            Canales
+          </h2>
+        </div>
+        <div className="overflow-y-auto h-[calc(100vh-73px)]">
+          {channels.map((channel) => (
+            <button
+              key={channel.id}
+              onClick={() => setCurrentChannel(channel)}
+              className={`w-full px-4 py-3 flex items-center gap-2 hover:bg-[rgb(var(--bg-tertiary))] transition ${
+                currentChannel?.id === channel.id
+                  ? 'bg-[rgb(var(--bg-tertiary))] border-l-2 border-blue-500'
+                  : ''
+              }`}
+            >
+              <span className="text-xl">{channel.icon}</span>
+              <span className="text-sm text-[rgb(var(--text-primary))] font-medium">
+                {channel.name}
+              </span>
+            </button>
+          ))}
         </div>
       </div>
 
-      {/* Messages */}
-      <div className="flex-1 overflow-y-auto p-4">
-        <div className="max-w-4xl mx-auto space-y-3">
-          {messages.length === 0 ? (
-            <div className="text-center text-gray-500 mt-8">
-              <p className="text-lg">No hay mensajes aún</p>
-              <p className="text-sm">Sé el primero en escribir</p>
+      {/* Main Chat Area */}
+      <div className="flex-1 flex flex-col">
+        {/* Header */}
+        <div className="bg-[rgb(var(--bg-secondary))] border-b border-[rgb(var(--border-color))] p-4 flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <button
+              onClick={() => setSidebarOpen(!sidebarOpen)}
+              className="p-2 hover:bg-[rgb(var(--bg-tertiary))] rounded-lg"
+            >
+              {sidebarOpen ? (
+                <X className="w-5 h-5 text-[rgb(var(--text-primary))]" />
+              ) : (
+                <Menu className="w-5 h-5 text-[rgb(var(--text-primary))]" />
+              )}
+            </button>
+            <Hash className="w-5 h-5 text-[rgb(var(--text-secondary))]" />
+            <div>
+              <h1 className="text-lg font-bold text-[rgb(var(--text-primary))]">
+                {currentChannel?.name || 'ChatUCN'}
+              </h1>
+              {currentChannel?.description && (
+                <p className="text-xs text-[rgb(var(--text-tertiary))]">
+                  {currentChannel.description}
+                </p>
+              )}
             </div>
-          ) : (
-            messages.map((msg) => (
-              <div
-                key={msg.id}
-                className={`flex ${msg.username === username ? 'justify-end' : 'justify-start'}`}
-              >
+          </div>
+          <div className="flex items-center gap-2">
+            <span className="text-sm text-[rgb(var(--text-secondary))]">
+              @{currentUser?.username}
+            </span>
+            <ThemeToggle />
+            <Button variant="ghost" size="sm" onClick={handleLogout}>
+              <LogOut className="w-4 h-4" />
+            </Button>
+          </div>
+        </div>
+
+        {/* Messages */}
+        <div className="flex-1 overflow-y-auto p-4">
+          <div className="max-w-4xl mx-auto space-y-4">
+            {messages.length === 0 ? (
+              <div className="text-center text-[rgb(var(--text-tertiary))] mt-8">
+                <p className="text-lg">No hay mensajes en este canal</p>
+                <p className="text-sm">Sé el primero en escribir</p>
+              </div>
+            ) : (
+              messages.map((msg) => (
                 <div
-                  className={`max-w-xs lg:max-w-md px-4 py-3 rounded-2xl shadow-sm ${
-                    msg.username === username
-                      ? 'bg-blue-600 text-white'
-                      : 'bg-white border border-gray-200'
+                  key={msg.id}
+                  className={`flex ${
+                    msg.userId === currentUser?.uid
+                      ? 'justify-end'
+                      : 'justify-start'
                   }`}
                 >
-                  <p className={`text-xs mb-1 font-medium ${msg.username === username ? 'text-blue-100' : 'text-gray-500'}`}>
-                    {msg.username}
-                  </p>
-                  <p className="break-words">{msg.text}</p>
+                  <div
+                    className={`max-w-md px-4 py-3 rounded-2xl ${
+                      msg.userId === currentUser?.uid
+                        ? 'bg-blue-600 text-white'
+                        : 'bg-[rgb(var(--bg-secondary))] border border-[rgb(var(--border-color))]'
+                    }`}
+                  >
+                    <div className="flex items-center gap-2 mb-1">
+                      <p
+                        className={`text-xs font-semibold ${
+                          msg.userId === currentUser?.uid
+                            ? 'text-blue-100'
+                            : 'text-[rgb(var(--text-primary))]'
+                        }`}
+                      >
+                        {msg.username}
+                      </p>
+                      <p
+                        className={`text-xs ${
+                          msg.userId === currentUser?.uid
+                            ? 'text-blue-200'
+                            : 'text-[rgb(var(--text-tertiary))]'
+                        }`}
+                      >
+                        {formatRelativeTime(msg.createdAt?.toDate?.() || new Date())}
+                      </p>
+                    </div>
+                    <p
+                      className={`break-words ${
+                        msg.userId === currentUser?.uid
+                          ? 'text-white'
+                          : 'text-[rgb(var(--text-primary))]'
+                      }`}
+                    >
+                      {msg.text}
+                    </p>
+                  </div>
                 </div>
-              </div>
-            ))
-          )}
-          <div ref={messagesEndRef} />
+              ))
+            )}
+            <div ref={messagesEndRef} />
+          </div>
         </div>
-      </div>
 
-      {/* Input */}
-      <div className="bg-white border-t border-gray-200 p-4 shadow-lg">
-        <form onSubmit={handleSendMessage} className="max-w-4xl mx-auto flex gap-2">
-          <input
-            type="text"
-            value={newMessage}
-            onChange={(e) => setNewMessage(e.target.value)}
-            placeholder="Escribe un mensaje..."
-            className="flex-1 px-4 py-3 border-2 border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition"
-            maxLength={500}
-          />
-          <button
-            type="submit"
-            disabled={!newMessage.trim()}
-            className="bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 transition font-medium disabled:opacity-50 disabled:cursor-not-allowed"
+        {/* Input */}
+        <div className="bg-[rgb(var(--bg-secondary))] border-t border-[rgb(var(--border-color))] p-4">
+          <form
+            onSubmit={handleSendMessage}
+            className="max-w-4xl mx-auto flex gap-2"
           >
-            Enviar
-          </button>
-        </form>
+            <input
+              type="text"
+              value={newMessage}
+              onChange={(e) => setNewMessage(e.target.value)}
+              placeholder={`Mensaje en #${currentChannel?.name || 'canal'}`}
+              className="flex-1 px-4 py-3 bg-[rgb(var(--bg-tertiary))] border border-[rgb(var(--border-color))] rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-[rgb(var(--text-primary))]"
+              maxLength={500}
+            />
+            <Button type="submit" disabled={!newMessage.trim()}>
+              <Send className="w-5 h-5" />
+            </Button>
+          </form>
+        </div>
       </div>
     </div>
   );

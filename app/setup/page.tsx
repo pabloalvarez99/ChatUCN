@@ -59,7 +59,13 @@ export default function SetupPage() {
         await setDoc(doc(db, 'users', user.uid), {
           username: username,
           email: user.email,
+          displayName: username,
+          role: 'user',
+          points: 0,
+          badges: [],
           createdAt: new Date(),
+          isOnline: true,
+          status: 'online',
         });
 
         router.push('/chat');
@@ -71,34 +77,36 @@ export default function SetupPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100">
+    <div className="min-h-screen flex items-center justify-center bg-[rgb(var(--bg-primary))]">
       <div className="w-full max-w-md p-8">
-        <div className="bg-white rounded-2xl shadow-xl p-8">
-          <div className="text-center mb-8">
-            <h1 className="text-3xl font-bold text-gray-800 mb-2">Elige tu nombre</h1>
-            <p className="text-gray-600 text-sm">
-              Este será tu identificador en el chat
+        <div className="bg-[rgb(var(--bg-secondary))] border border-[rgb(var(--border-color))] rounded-2xl p-12">
+          <div className="text-center mb-10">
+            <h1 className="text-4xl font-light text-[rgb(var(--text-primary))] mb-3 tracking-tight">
+              Bienvenido
+            </h1>
+            <p className="text-[rgb(var(--text-secondary))] text-sm font-light">
+              Elige tu nombre de usuario
             </p>
           </div>
 
-          <form onSubmit={handleSubmit} className="space-y-4">
+          <form onSubmit={handleSubmit} className="space-y-6">
             <div>
               <input
                 type="text"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
-                placeholder="Nombre de usuario"
-                className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition"
+                placeholder="Usuario"
+                className="w-full px-5 py-4 bg-[rgb(var(--bg-tertiary))] border border-[rgb(var(--border-color))] rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 text-[rgb(var(--text-primary))] font-light transition"
                 required
                 maxLength={20}
               />
-              <p className="text-xs text-gray-500 mt-2">
-                Entre 3 y 20 caracteres
+              <p className="text-xs text-[rgb(var(--text-tertiary))] mt-2 font-light">
+                3-20 caracteres
               </p>
             </div>
 
             {error && (
-              <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg text-sm">
+              <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 text-red-700 dark:text-red-400 px-4 py-3 rounded-xl text-sm">
                 {error}
               </div>
             )}
@@ -106,9 +114,9 @@ export default function SetupPage() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full bg-blue-600 text-white py-3 rounded-lg hover:bg-blue-700 transition font-medium disabled:opacity-50 disabled:cursor-not-allowed"
+              className="w-full bg-blue-600 dark:bg-blue-500 text-white py-4 rounded-xl hover:bg-blue-700 dark:hover:bg-blue-600 transition font-light disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              {loading ? 'Guardando...' : 'Continuar al chat'}
+              {loading ? 'Guardando...' : 'Continuar'}
             </button>
           </form>
         </div>

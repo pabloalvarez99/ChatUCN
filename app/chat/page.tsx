@@ -175,12 +175,12 @@ export default function ChatPage() {
   }
 
   return (
-    <div className="flex h-screen bg-[rgb(var(--bg-primary))]">
+    <div className="flex h-screen bg-[rgb(var(--bg-primary))] overflow-hidden">
       {/* Sidebar */}
       <div
         className={`${
           sidebarOpen ? 'w-64' : 'w-0'
-        } bg-[rgb(var(--bg-secondary))] border-r border-[rgb(var(--border-color))] transition-all duration-300 overflow-hidden`}
+        } bg-[rgb(var(--bg-secondary))] border-r border-[rgb(var(--border-color))] transition-all duration-300 overflow-hidden md:relative absolute md:z-0 z-50 h-full`}
       >
         <div className="p-4 border-b border-[rgb(var(--border-color))]">
           <h2 className="text-lg font-bold text-[rgb(var(--text-primary))]">

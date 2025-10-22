@@ -4,6 +4,7 @@ import { User } from 'lucide-react';
 
 interface UserAvatarProps {
   username: string;
+  avatar?: string;
   size?: 'sm' | 'md' | 'lg';
   status?: 'online' | 'offline' | 'away';
   showStatus?: boolean;
@@ -11,6 +12,7 @@ interface UserAvatarProps {
 
 export function UserAvatar({
   username,
+  avatar,
   size = 'md',
   status,
   showStatus = false,
@@ -36,11 +38,19 @@ export function UserAvatar({
 
   return (
     <div className="relative inline-block">
-      <div
-        className={`${sizeClasses[size]} rounded-full bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center text-white font-semibold`}
-      >
-        {initials || <User className="w-1/2 h-1/2" />}
-      </div>
+      {avatar ? (
+        <img
+          src={avatar}
+          alt={username}
+          className={`${sizeClasses[size]} rounded-full object-cover`}
+        />
+      ) : (
+        <div
+          className={`${sizeClasses[size]} rounded-full bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center text-white font-semibold`}
+        >
+          {initials || <User className="w-1/2 h-1/2" />}
+        </div>
+      )}
       {showStatus && status && (
         <div
           className={`absolute bottom-0 right-0 ${

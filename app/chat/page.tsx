@@ -17,6 +17,7 @@ import {
 import { onAuthStateChanged, signOut } from 'firebase/auth';
 import { useRouter } from 'next/navigation';
 import { Hash, Send, LogOut, Menu, X } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { Button } from '@/components/ui/Button';
 import { EmojiPicker } from '@/components/EmojiPicker';
@@ -177,12 +178,18 @@ export default function ChatPage() {
   return (
     <div className="flex h-screen bg-[rgb(var(--bg-primary))] overflow-hidden">
       {/* Mobile Overlay */}
-      {sidebarOpen && (
-        <div
-          className="fixed inset-0 bg-black/50 z-40 md:hidden"
-          onClick={() => setSidebarOpen(false)}
-        />
-      )}
+      <AnimatePresence>
+        {sidebarOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            className="fixed inset-0 bg-black/50 z-40 md:hidden"
+            onClick={() => setSidebarOpen(false)}
+          />
+        )}
+      </AnimatePresence>
 
       {/* Sidebar */}
       <div
@@ -344,18 +351,34 @@ export default function ChatPage() {
         <div className="flex-1 overflow-y-auto p-4">
           <div className="max-w-4xl mx-auto space-y-4">
             {messages.length === 0 ? (
-              <div className="text-center text-[rgb(var(--text-tertiary))] mt-8">
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="text-center text-[rgb(var(--text-tertiary))] mt-8"
+              >
                 <p className="text-lg">No hay mensajes en este canal</p>
                 <p className="text-sm">Sé el primero en escribir</p>
-              </div>
+              </motion.div>
             ) : (
-              messages.map((msg) => (
-                <MessageBubble
-                  key={msg.id}
-                  message={msg}
-                  isOwnMessage={msg.userId === currentUser?.uid}
-                />
-              ))
+              <AnimatePresence initial={false}>
+                {messages.map((msg, index) => (
+                  <motion.div
+                    key={msg.id}
+                    initial={{ opacity: 0, y: 20, scale: 0.95 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0.95 }}
+                    transition={{
+                      duration: 0.3,
+                      delay: index < 5 ? index * 0.05 : 0,
+                    }}
+                  >
+                    <MessageBubble
+                      message={msg}
+                      isOwnMessage={msg.userId === currentUser?.uid}
+                    />
+                  </motion.div>
+                ))}
+              </AnimatePresence>
             )}
             <div ref={messagesEndRef} />
           </div>
